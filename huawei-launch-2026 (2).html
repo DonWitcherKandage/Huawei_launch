@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>HUAWEI // IT PRODUCT LAUNCH 2026</title>
+<link href="https://db.onlinewebfonts.com/c/08dd84ac7cbc31484a901d60c8c2c205?family=Huawei+Sans" rel="stylesheet">
+<link href="https://db.onlinewebfonts.com/c/5f95098771302a020bc23ebf291a8b2e?family=Huawei+Sans+Bold" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html { height:100%; }
+
+body {
+  font-family:'Huawei Sans','Huawei Sans Bold',-apple-system,sans-serif;
+  background:#000;
+  width:100vw; height:100vh;
+  overflow:hidden;
+  position:fixed; top:0; left:0;
+  -webkit-user-select:none; user-select:none;
+  cursor:pointer;
+}
+
+canvas {
+  position:fixed; top:0; left:0;
+  width:100%; height:100%;
+  display:block;
+}
+
+/* scanlines */
+.scanlines {
+  position:fixed; inset:0; pointer-events:none; z-index:10;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.08) 2px,rgba(0,0,0,0.08) 4px);
+}
+
+/* corners */
+.corner { position:fixed; width:50px; height:50px; z-index:20; pointer-events:none; }
+.corner::before,.corner::after { content:''; position:absolute; background:#ff0022; box-shadow:0 0 8px rgba(255,0,34,0.5); }
+.corner::before { width:2px; height:26px; }
+.corner::after  { width:26px; height:2px; }
+.corner.tl { top:22px; left:22px; }
+.corner.tr { top:22px; right:22px; transform:scaleX(-1); }
+.corner.bl { bottom:22px; left:22px; transform:scaleY(-1); }
+.corner.br { bottom:22px; right:22px; transform:scale(-1); }
+
+/* header */
+.hdr {
+  position:fixed; top:0; left:0; right:0; z-index:20; pointer-events:none;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 28px 12px;
+  border-bottom:1px solid rgba(255,0,34,0.15);
+  background:linear-gradient(rgba(0,0,0,0.8),transparent);
+}
+.brand { font-family:'Huawei Sans Bold',-apple-system,sans-serif; font-size:19px; letter-spacing:.2em; color:#fff; }
+.brand b { color:#ff0022; font-weight:inherit; }
+.brand-sub { font-size:8px; letter-spacing:.35em; color:#440010; margin-top:2px; }
+.hdr-r { text-align:right; font-size:8px; letter-spacing:.28em; color:#440010; line-height:1.8; }
+.hdr-r span { color:#ff0022; font-family:'Huawei Sans Bold',-apple-system,sans-serif; }
+
+/* footer */
+.ftr {
+  position:fixed; bottom:0; left:0; right:0; z-index:20; pointer-events:none;
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  padding:12px 16px 14px;
+  border-top:1px solid rgba(255,0,34,0.15);
+  background:linear-gradient(transparent,rgba(0,0,0,0.8));
+  font-size:8px; letter-spacing:.22em; color:#440010;
+  white-space:nowrap; overflow:hidden;
+}
+.ftr-dot { width:5px; height:5px; border-radius:50%; background:#ff0022; box-shadow:0 0 6px #ff0022; animation:blink 1.5s step-end infinite; }
+.ftr-live { color:#ff0022; }
+@keyframes blink { 50% { opacity:0; } }
+
+/* ============================================================
+   SCREENS — all stacked, toggled with display
+============================================================ */
+.screen {
+  position:fixed; top:0; left:0; width:100%; height:100%;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  z-index:5;
+  /* screens don't intercept touch — body does */
+  pointer-events:none;
+  transition:opacity .4s ease;
+}
+.screen.off { opacity:0; }
+
+/* IDLE */
+.yr {
+  font-family:'Huawei Sans Bold',-apple-system,sans-serif;
+  font-size:clamp(72px,14vw,136px);
+  color:transparent;
+  -webkit-text-stroke:1px rgba(255,0,34,.15);
+  letter-spacing:.07em; line-height:1;
+}
+.ev-name {
+  font-family:'Huawei Sans Bold',-apple-system,sans-serif;
+  font-size:clamp(11px,1.9vw,15px); letter-spacing:.48em;
+  color:#fff; text-transform:uppercase;
+  text-shadow:0 0 16px rgba(255,255,255,.18);
+  margin-top:-10px;
+}
+.ev-sub { font-size:8.5px; letter-spacing:.38em; color:#440010; text-transform:uppercase; margin-top:6px; }
+.div-line { width:100px; height:1px; background:linear-gradient(90deg,transparent,#ff0022,transparent); box-shadow:0 0 8px rgba(255,0,34,.4); margin:20px 0 24px; }
+.tap-txt {
+  font-family:'Huawei Sans Bold',-apple-system,sans-serif;
+  font-size:12px; letter-spacing:.55em; color:#ff0022; text-transform:uppercase;
+  animation:tpulse 2s ease-in-out infinite;
+}
+.tap-sub { font-size:8px; letter-spacing:.3em; color:#440010; text-transform:uppercase; margin-top:9px; }
+@keyframes tpulse { 0%,100%{opacity:.3;} 50%{opacity:1;text-shadow:0 0 24px rgba(255,0,34,.9);} }
+
+/* BUTTON SCREEN */
+.btn-eyebrow { font-size:8.5px; letter-spacing:.44em; color:#440010; text-transform:uppercase; }
+.btn-eyebrow em { color:#ff0022; font-style:normal; }
+
+/* The launch button — real <button> element, pointer-events re-enabled */
+#launchBtn {
+  pointer-events:auto;  /* ← this is the key: re-enable on just this element */
+  font-family:'Huawei Sans Bold',-apple-system,sans-serif;
+  font-size:19px; letter-spacing:.5em; color:#ff0022;
+  background:rgba(0,0,0,.92);
+  border:none; outline:none;
+  padding:20px 60px; margin:18px 0 0;
+  text-transform:uppercase;
+  -webkit-appearance:none; appearance:none;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  clip-path:polygon(10px 0%,calc(100% - 10px) 0%,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0% calc(100% - 10px),0% 10px);
+  box-shadow:0 0 0 1.5px #ff0022, 0 0 26px rgba(255,0,34,.4), inset 0 0 20px rgba(255,0,34,.04);
+  cursor:pointer;
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+#launchBtn:active,
+#launchBtn.pressed {
+  transform:scale(.97);
+  box-shadow:0 0 0 1.5px #ff0022, 0 0 50px rgba(255,0,34,.85), inset 0 0 28px rgba(255,0,34,.12);
+  color:#ff4455;
+}
+.btn-note { font-size:8.5px; letter-spacing:.32em; color:#440010; text-align:center; line-height:2; text-transform:uppercase; margin-top:14px; }
+
+/* LAUNCHING SCREEN */
+.lw {
+  font-family:'Huawei Sans Bold',-apple-system,sans-serif;
+  font-size:clamp(30px,6vw,50px); letter-spacing:.36em; color:#fff;
+  text-shadow:0 0 28px rgba(255,255,255,.5),0 0 60px rgba(255,0,34,.2);
+  animation:flk 5s step-end infinite;
+}
+@keyframes flk { 0%,94%,96%,100%{opacity:1;} 95%{opacity:.8;} }
+.ly { font-size:9px; letter-spacing:.5em; color:#440010; text-transform:uppercase; margin:-4px 0 14px; }
+.ls {
+  font-family:'Huawei Sans Bold',-apple-system,sans-serif;
+  font-size:11px; letter-spacing:.42em; color:#ff0022;
+  text-shadow:0 0 10px rgba(255,0,34,.4);
+  animation:lpulse .9s ease-in-out infinite alternate;
+  min-width:280px; text-align:center; text-transform:uppercase;
+}
+@keyframes lpulse { from{opacity:.5;} to{opacity:1;text-shadow:0 0 22px rgba(255,0,34,.85);} }
+.pb-wrap { width:280px; margin-top:12px; }
+.pb { height:2px; background:rgba(255,0,34,.08); position:relative; overflow:visible; }
+.pf { height:100%; width:0%; background:#ff0022; box-shadow:0 0 10px #ff0022; position:relative; transition:width .1s linear; }
+.pf::after { content:''; position:absolute; right:-1px; top:-4px; width:2px; height:10px; background:#fff; box-shadow:0 0 8px #fff; }
+.pm { display:flex; justify-content:space-between; font-size:8px; letter-spacing:.2em; color:#440010; text-transform:uppercase; margin-top:8px; }
+.pp { font-family:'Huawei Sans Bold',-apple-system,sans-serif; color:#ff0022; font-size:9px; }
+</style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+<div class="scanlines"></div>
+
+<div class="corner tl"></div>
+<div class="corner tr"></div>
+<div class="corner bl"></div>
+<div class="corner br"></div>
+
+<div class="hdr">
+  <div>
+    <div class="brand">HUA<b>WEI</b></div>
+    <div class="brand-sub">Technology Co., Ltd.</div>
+  </div>
+  <div class="hdr-r"><span>IT Product Launch</span><br>March · 2026 · Global</div>
+</div>
+
+<!-- IDLE SCREEN -->
+<div class="screen" id="sIdle">
+  <div class="yr">2026</div>
+  <div class="ev-name">IT Product Launch</div>
+  <div class="ev-sub">Huawei Global Innovation Series</div>
+  <div class="div-line"></div>
+  <div class="tap-txt">Tap to Start</div>
+  <div class="tap-sub">Touch anywhere to continue</div>
+</div>
+
+<!-- BUTTON SCREEN -->
+<div class="screen off" id="sBtn">
+  <div class="btn-eyebrow">HUAWEI <em>//</em> IT Product Launch · 2026</div>
+  <button id="launchBtn">Launch</button>
+  <div class="btn-note">Huawei Global Innovation Series<br>Press to Initiate Reveal Sequence</div>
+</div>
+
+<!-- LAUNCH SCREEN -->
+<div class="screen off" id="sLaunch">
+  <div class="lw">HUAWEI</div>
+  <div class="ly">IT Product Launch · 2026</div>
+  <div class="ls" id="lStatus">Initializing Launch...</div>
+  <div class="pb-wrap">
+    <div class="pb"><div class="pf" id="pFill"></div></div>
+    <div class="pm"><span>Huawei Global Reveal</span><span class="pp" id="pPct">0%</span></div>
+  </div>
+</div>
+
+<div class="ftr">
+  <span class="ftr-dot"></span>
+  <span class="ftr-live">Live</span>
+  · Huawei IT Product Launch 2026 · Global Event ·
+  <span class="ftr-dot" style="animation-delay:.7s"></span>
+  <span class="ftr-live">Grid Active</span>
+</div>
+
+<script>
+/* ── canvas ── */
+const cv  = document.getElementById('c');
+const ctx = cv.getContext('2d');
+let W, H, DPR, hexes=[], ripples=[];
+let state='idle', scanStart, scanInt, rTimer;
+const DUR=20000, HS=28, RC='#ff0022';
+
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);
+  W=window.innerWidth; H=window.innerHeight;
+  cv.width=W*DPR; cv.height=H*DPR;
+  cv.style.width=W+'px'; cv.style.height=H+'px';
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  buildGrid();
+}
+
+function hpt(cx,cy,sz,i){ const a=Math.PI/180*(60*i-30); return[cx+sz*Math.cos(a),cy+sz*Math.sin(a)]; }
+
+function buildGrid(){
+  hexes=[];
+  const w=HS*2,h=Math.sqrt(3)*HS;
+  const cols=Math.ceil(W/(w*.75))+2, rows=Math.ceil(H/h)+2;
+  for(let r=-1;r<rows;r++) for(let c=-1;c<cols;c++){
+    const x=c*w*.75, y=r*h+(c%2?h/2:0);
+    hexes.push({x,y,dist:Math.hypot(x-W/2,y-H/2),ph:Math.random()*Math.PI*2,sp:.25+Math.random()*.45});
+  }
+}
+
+function drawHex(x,y,sa,ga){
+  ctx.beginPath();
+  for(let i=0;i<6;i++){const[px,py]=hpt(x,y,HS-1.5,i); i?ctx.lineTo(px,py):ctx.moveTo(px,py);}
+  ctx.closePath();
+  ctx.fillStyle='rgba(4,4,4,.93)'; ctx.fill();
+  if(ga>.04){ctx.shadowBlur=14*ga; ctx.shadowColor=RC;}
+  ctx.strokeStyle=`rgba(255,0,34,${sa})`; ctx.lineWidth=1.1; ctx.stroke();
+  ctx.shadowBlur=0;
+}
+
+function addRipple(cx,cy){ripples.push({cx,cy,born:Date.now()});}
+function pruneRipples(){const n=Date.now();ripples=ripples.filter(r=>n-r.born<2500);}
+
+function tick(){
+  requestAnimationFrame(tick);
+  ctx.clearRect(0,0,W,H);
+  const now=Date.now(),t=now/1e3;
+  pruneRipples();
+  const md=Math.hypot(W/2,H/2);
+  for(let i=0;i<hexes.length;i++){
+    const h=hexes[i];
+    const br=(Math.sin(t*h.sp+h.ph)+1)/2;
+    const prx=1-Math.min(h.dist/(md*.85),1);
+    let sa,ga;
+    if(state==='idle'||state==='btn'){sa=.05+br*.13+prx*.09;ga=br*.22*prx;}
+    else{sa=.04+br*.05;ga=0;}
+    let bo=0;
+    for(let j=0;j<ripples.length;j++){
+      const rp=ripples[j],age=now-rp.born;
+      const ring=age/2500*Math.max(W,H)*1.15;
+      const d=Math.hypot(h.x-rp.cx,h.y-rp.cy);
+      const bw=65+ring*.18,dl=Math.abs(d-ring);
+      if(dl<bw){const s=(1-dl/bw)*(1-age/2500);if(s>bo)bo=s;}
+    }
+    drawHex(h.x,h.y,Math.min(sa+bo*.94,1),Math.min(ga+bo*.88,1));
+  }
+}
+
+/* ── screens ── */
+const sIdle=document.getElementById('sIdle');
+const sBtn=document.getElementById('sBtn');
+const sLaunch=document.getElementById('sLaunch');
+const lStatus=document.getElementById('lStatus');
+const pFill=document.getElementById('pFill');
+const pPct=document.getElementById('pPct');
+const launchBtn=document.getElementById('launchBtn');
+
+function show(el){el.classList.remove('off');}
+function hide(el){el.classList.add('off');}
+
+function goBtn(){
+  state='btn';
+  hide(sIdle);
+  show(sBtn);
+}
+
+function goLaunch(){
+  if(state==='scanning')return;
+  state='scanning';
+  hide(sBtn);
+  show(sLaunch);
+  scanStart=Date.now();
+  pFill.style.width='0%'; pPct.textContent='0%';
+  fireRipples();
+  const labs=['Initializing Launch...','Activating Systems...','Deploying Products...','Going Live Worldwide...','Transmitting Signal...','Huawei 2026 — Online...'];
+  scanInt=setInterval(()=>{
+    const el=Date.now()-scanStart;
+    const pct=Math.min(el/DUR*100,100);
+    pFill.style.width=pct+'%'; pPct.textContent=Math.floor(pct)+'%';
+    lStatus.textContent=labs[Math.floor(el/(DUR/labs.length))%labs.length];
+    if(el>=DUR){clearInterval(scanInt);endLaunch();}
+  },80);
+}
+
+function endLaunch(){
+  clearTimeout(rTimer); ripples=[];
+  hide(sLaunch); show(sIdle);
+  pFill.style.width='0%'; pPct.textContent='0%';
+  lStatus.textContent='Initializing Launch...';
+  state='idle';
+}
+
+function fireRipples(){
+  const origins=[{x:W/2,y:H/2},{x:W*.15,y:H*.15},{x:W*.85,y:H*.85},{x:W*.15,y:H*.85},{x:W*.85,y:H*.15},{x:W*.5,y:H*.1},{x:W*.5,y:H*.9}];
+  let n=0;
+  function burst(){
+    if(state!=='scanning')return;
+    const o=origins[n%origins.length];
+    addRipple(o.x+(Math.random()-.5)*55,o.y+(Math.random()-.5)*55);
+    n++;
+    rTimer=setTimeout(burst,n<9?250:600+Math.random()*700);
+  }
+  burst();
+}
+
+/* ════════════════════════════════════════════════
+   iOS TOUCH — the only right way:
+   • body gets touchstart listener (passive:false so we can preventDefault)
+   • launchBtn gets its OWN touchstart listener with pointer-events:auto
+   • NO touchend, NO click mixing — just touchstart everywhere
+════════════════════════════════════════════════ */
+
+// Body handles idle → button transition (tap anywhere)
+document.body.addEventListener('touchstart', function(e){
+  if(state==='idle'){
+    e.preventDefault();
+    goBtn();
+  }
+}, {passive:false});
+
+// Button handles launch (separate listener, pointer-events:auto on the element)
+launchBtn.addEventListener('touchstart', function(e){
+  e.preventDefault();
+  e.stopPropagation(); // stop body listener firing too
+  if(state==='btn'){
+    launchBtn.classList.add('pressed');
+    goLaunch();
+    setTimeout(()=>launchBtn.classList.remove('pressed'),300);
+  }
+}, {passive:false});
+
+// Mouse / desktop fallback
+document.body.addEventListener('click', function(e){
+  if(state==='idle') goBtn();
+});
+launchBtn.addEventListener('click', function(e){
+  e.stopPropagation();
+  if(state==='btn') goLaunch();
+});
+
+/* ── resize ── */
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', ()=>setTimeout(resize,200));
+
+/* ── boot ── */
+resize();
+tick();
+</script>
+</body>
+</html>
